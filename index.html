@@ -30,8 +30,9 @@
     .quick-btn {
       display: flex; align-items: center; justify-content: center; text-align: center;
       background: linear-gradient(90deg, var(--pink), #d60046);
-      color: #fff; text-decoration: none; font-weight: 700; font-size: 0.84rem;
+      color: #fff; border: none; font-weight: 700; font-size: 0.84rem;
       padding: 12px 10px; border-radius: 11px; box-shadow: 0 4px 14px rgba(255,0,80,0.22);
+      cursor: pointer;
     }
     .quick-btn.alt {
       background: linear-gradient(90deg, #0ea5e9, #0284c7);
@@ -56,9 +57,10 @@
     .section-title { font-size: 0.95rem; font-weight: 700; margin: 16px 0 10px; display: flex; align-items: center; justify-content: space-between; }
     .keyword-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 9px; }
     .kw-btn {
-      display: flex; flex-direction: column; gap: 3px; text-decoration: none;
+      display: flex; flex-direction: column; gap: 3px; text-align: left;
       background: var(--card); border: 1px solid var(--border); border-radius: 11px;
       padding: 11px 12px; color: var(--text); transition: transform 0.1s, border-color 0.15s;
+      cursor: pointer;
     }
     .kw-btn:active { transform: scale(0.97); }
     .kw-btn:hover { border-color: var(--cyan); }
@@ -116,12 +118,12 @@
   </header>
 
   <div class="quick-grid">
-    <a class="quick-btn" href="https://www.tiktok.com/search?q=pakistani%20drama%20dialogue" target="_blank" rel="noopener">PK Drama</a>
-    <a class="quick-btn" href="https://www.tiktok.com/search?q=attitude%20dialogue%20urdu" target="_blank" rel="noopener">PK Attitude</a>
-    <a class="quick-btn" href="https://www.tiktok.com/search?q=gangster%20dialogue%20urdu" target="_blank" rel="noopener">PK Gangster</a>
-    <a class="quick-btn" href="https://www.tiktok.com/search?q=dosti%20dialogue%20urdu" target="_blank" rel="noopener">PK Love & Dosti</a>
-    <a class="quick-btn alt" href="https://www.tiktok.com/search?q=trending%20pakistan%20dialogue" target="_blank" rel="noopener">PK Trending</a>
-    <a class="quick-btn alt" href="https://www.tiktok.com/search?q=acting%20dialogue%20urdu" target="_blank" rel="noopener">PK Acting</a>
+    <button type="button" class="quick-btn" onclick="openTikTok('pakistani drama dialogue')">PK Drama</button>
+    <button type="button" class="quick-btn" onclick="openTikTok('attitude dialogue urdu')">PK Attitude</button>
+    <button type="button" class="quick-btn" onclick="openTikTok('gangster dialogue urdu')">PK Gangster</button>
+    <button type="button" class="quick-btn" onclick="openTikTok('dosti dialogue urdu')">PK Love & Dosti</button>
+    <button type="button" class="quick-btn alt" onclick="openTikTok('trending pakistan dialogue')">PK Trending</button>
+    <button type="button" class="quick-btn alt" onclick="openTikTok('acting dialogue urdu')">PK Acting</button>
   </div>
 
   <div class="tip-box">
@@ -160,7 +162,7 @@
           <option value="Saturated">Saturated</option>
         </select>
       </div>
-      <button class="save-btn" onclick="addItem()">+ Save to Watchlist</button>
+      <button type="button" class="save-btn" onclick="addItem()">+ Save to Watchlist</button>
     </div>
   </div>
 
@@ -169,7 +171,7 @@
   <details>
     <summary>iPhone Home Screen par app ki tarah kaise lagayein?</summary>
     <p style="margin-top:8px;line-height:1.5;">
-      Is file ko GitHub Pages, Netlify, ya Vercel par free upload karke uska link apne iPhone 16 Pro Max ke <strong>Safari</strong> mein kholein → neeche <strong>Share</strong> icon dabayein → <strong>Add to Home Screen</strong> select karein.
+      GitHub Pages link ko apne iPhone 16 Pro Max ke <strong>Safari</strong> mein kholein → neeche <strong>Share</strong> icon dabayein → <strong>Add to Home Screen</strong> select karein.
     </p>
   </details>
 
@@ -225,10 +227,34 @@
     let activeCat = "All";
     let saved = JSON.parse(localStorage.getItem("tiktok_radar_pk") || "[]");
 
+    function openTikTok(query) {
+      const appUrl = `snssdk1233://search?keyword=${encodeURIComponent(query)}`;
+      const webUrl = `https://www.tiktok.com/search?q=${encodeURIComponent(query)}`;
+      let fallbackTimer = null;
+
+      const clearFallback = () => {
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+      };
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) clearFallback();
+      }, { once: true });
+
+      window.location.href = appUrl;
+      fallbackTimer = setTimeout(() => {
+        if (!document.hidden) {
+          window.location.href = webUrl;
+        }
+      }, 1100);
+    }
+
     function renderTabs() {
       const el = document.getElementById("tabs");
       el.innerHTML = categories.map(c =>
-        `<button class="tab ${activeCat === c ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+        `<button type="button" class="tab ${activeCat === c ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
       ).join("");
     }
 
@@ -243,10 +269,10 @@
       const list = activeCat === "All" ? keywords : keywords.filter(k => k.cat === activeCat);
       document.getElementById("kwCount").textContent = list.length + " searches";
       document.getElementById("keywordGrid").innerHTML = list.map(k => `
-        <a class="kw-btn" href="https://www.tiktok.com/search?q=${encodeURIComponent(k.text)}" target="_blank" rel="noopener">
+        <button type="button" class="kw-btn" onclick="openTikTok('${k.text.replace(/'/g, "\\'")}')">
           <span class="kw-cat">${k.cat}</span>
           <span class="kw-text">${k.text}</span>
-        </a>
+        </button>
       `).join("");
     }
 
@@ -298,16 +324,16 @@
         return `
           <div class="saved-item">
             <div class="saved-info">
-              <h4>${s.link ? `<a href="${s.link}" target="_blank" style="color:var(--text);text-decoration:none;">${s.name} ↗</a>` : s.name}</h4>
+              <h4>${s.link ? `<a href="${s.link}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none;">${s.name} ↗</a>` : s.name}</h4>
               <div class="badges">
                 <span class="badge b-cat">${s.cat}</span>
                 <span class="badge ${cls}">${s.status}</span>
               </div>
             </div>
             <div class="actions">
-              <button class="mini-btn" onclick="copyText('${s.name.replace(/'/g, "\\'")}')">Copy</button>
-              <button class="mini-btn" onclick="cycleStatus(${s.id})">Status</button>
-              <button class="mini-btn" style="color:var(--pink);" onclick="delItem(${s.id})">✕</button>
+              <button type="button" class="mini-btn" onclick="copyText('${s.name.replace(/'/g, "\\'")}')">Copy</button>
+              <button type="button" class="mini-btn" onclick="cycleStatus(${s.id})">Status</button>
+              <button type="button" class="mini-btn" style="color:var(--pink);" onclick="delItem(${s.id})">✕</button>
             </div>
           </div>
         `;
